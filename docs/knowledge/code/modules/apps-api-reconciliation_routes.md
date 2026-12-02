@@ -9,7 +9,7 @@ verified: {by: 'process:knowledge-graph', at: '2026-01-01T00:00:00Z'}
 status: stable
 sources:
 - {id: src, resource: /apps/api/reconciliation_routes.py, title: reconciliation_routes.py}
-source_fingerprint: 5d4c612be4039b07eda9bd7f0707951cfb5f2b9590fe79a38c4340c5e1232572
+source_fingerprint: b79bde22621b97310799b997e839273c2c695b3bb3f0e9dc461104e07fdcce2c
 ---
 
 # Reconciliation API routes
@@ -39,7 +39,7 @@ source_fingerprint: 5d4c612be4039b07eda9bd7f0707951cfb5f2b9590fe79a38c4340c5e123
 
 ## Provenance
 
-Source fingerprint (SHA-256): `5d4c612be4039b07eda9bd7f0707951cfb5f2b9590fe79a38c4340c5e1232572`
+Source fingerprint (SHA-256): `b79bde22621b97310799b997e839273c2c695b3bb3f0e9dc461104e07fdcce2c`
 
 > Route list derived from static decorator scanning.
 

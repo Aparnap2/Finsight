@@ -222,21 +222,33 @@ def _run_scenario(scenario_name: str, monkeypatch: pytest.MonkeyPatch) -> dict[s
         engine = create_engine(DSN)
         try:
             with engine.connect() as conn:
-                exception_id = conn.execute(
+                exception_id, supplied_refs = conn.execute(
                     text(
-                        "SELECT exception_id FROM reconciliation_exceptions "
+                        "SELECT exception_id, evidence_refs FROM reconciliation_exceptions "
                         "WHERE run_id = :r LIMIT 1"
                     ),
                     {"r": run_id},
-                ).scalar()
+                ).one()
         finally:
             engine.dispose()
+
+        # The model may only cite evidence that was actually supplied for this
+        # exception; re-script with the persisted refs instead of guessing.
+        fake.script_response(
+            "InvestigationFinding",
+            {
+                "claim": "Fee discrepancy due to processing fee.",
+                "evidence_refs": list(supplied_refs or []),
+                "confidence": "medium",
+                "abstained": False,
+            },
+        )
 
         r = ca.post(f"/api/v1/reconciliation/exceptions/{exception_id}/investigate")
         assert r.status_code == 200, r.text
         body = r.json()
         assert body["abstained"] == exp["investigation"]["abstained"], body
-        assert set(body["evidence_refs"]).issubset({"ch_a", "dep_1", "inv_a", "inv_b"}), body
+        assert set(body["evidence_refs"]).issubset(set(supplied_refs or [])), body
 
         # 6. Human decision: OPEN -> INVESTIGATING (ASSIGN) then APPROVE -> RESOLVED
         r = ca.post(

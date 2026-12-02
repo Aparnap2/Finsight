@@ -679,10 +679,16 @@ def investigate_exception(
 
         from shared.models.reconciliation import Investigation as InvRow
 
+        # Record provenance: which provider/model produced the explanation.
+        # The explanation is stored separately from deterministic financial
+        # data; these columns carry no amounts.
+        model_meta = provider.model_metadata()
         inv = InvRow(
             exception_id=exception_id,
             tenant_id=tenant_id,
             status="COMPLETED" if not finding.abstained else "FAILED",
+            provider=model_meta.provider,
+            model=model_meta.model,
             result_text=finding.claim,
             evidence_refs=finding.evidence_refs,
             created_by=actor["user_id"] or str(uuid4()),

@@ -10,6 +10,7 @@ from __future__ import annotations
 from finance.reconciliation.investigation import (
     BoundedInvestigation,
     InvestigationContext,
+    build_investigation_prompt,
 )
 from shared.llm.fake import FakeLLM
 
@@ -24,6 +25,62 @@ def _context(evidence_refs: list[str] | None = None) -> InvestigationContext:
         match_summary="INV-1 vs ch_1: 1000.00 vs 1000.00",
         allocation_summary="dep_1: allocated 971.00",
     )
+
+
+class TestInvestigationPromptContract:
+    """The prompt is the wire contract with a real model.
+
+    Providers receive only ``response_format={"type": "json_object"}``, so the
+    prompt itself must name the exact keys. Without this a real LLM returns its
+    own field names (observed: ``{"explanation": ...}``) and the finding is
+    rejected as unknown fields.
+    """
+
+    def test_prompt_names_every_required_json_key(self) -> None:
+        prompt = build_investigation_prompt(_context(["evt_1"]))
+        for key in (
+            '"claim"',
+            '"evidence_refs"',
+            '"confidence"',
+            '"abstained"',
+            '"abstention_reason"',
+        ):
+            assert key in prompt, f"prompt omits required key {key}"
+
+    def test_prompt_forbids_extra_keys(self) -> None:
+        prompt = build_investigation_prompt(_context(["evt_1"]))
+        assert "no others" in prompt.lower()
+
+    def test_prompt_lists_supplied_evidence_refs(self) -> None:
+        prompt = build_investigation_prompt(_context(["inv_a", "ch_a"]))
+        assert "inv_a" in prompt and "ch_a" in prompt
+
+    def test_prompt_forbids_calculation_and_override(self) -> None:
+        """The model must explain supplied amounts, never derive them."""
+        prompt = build_investigation_prompt(_context(["evt_1"])).lower()
+        assert "already computed deterministically" in prompt
+        for verb in ("calculate", "recompute", "override"):
+            assert verb in prompt, f"prompt does not forbid '{verb}'"
+        assert "only explain them" in prompt
+
+
+class TestFindingSchemaBoundary:
+    """The output schema is the last line of defence.
+
+    If a financial or decision field ever appears here, a model could author
+    it. The schema must stay explanation-only.
+    """
+
+    def test_schema_has_no_financial_or_decision_fields(self) -> None:
+        from finance.reconciliation.investigation import InvestigationFinding
+
+        assert set(InvestigationFinding.model_fields) == {
+            "claim",
+            "evidence_refs",
+            "confidence",
+            "abstained",
+            "abstention_reason",
+        }
 
 
 class TestBoundedInvestigation:
@@ -95,6 +152,24 @@ class TestBoundedInvestigation:
         inv = BoundedInvestigation(provider)
         inv.investigate(ctx)
         assert ctx.evidence_refs == original_refs
+
+    def test_abstains_when_llm_cites_unsupplied_evidence(self) -> None:
+        """A confused model must not be able to cite evidence it never saw."""
+        provider = FakeLLM(
+            scripted={
+                "InvestigationFinding": {
+                    "claim": "The other tenant's invoice explains this.",
+                    "evidence_refs": ["other_tenant_inv", "ch_a"],
+                    "confidence": "high",
+                    "abstained": False,
+                }
+            }
+        )
+        inv = BoundedInvestigation(provider)
+        finding = inv.investigate(_context(["inv_a", "ch_a"]))
+        assert finding.abstained is True
+        assert finding.evidence_refs == []
+        assert "unsupplied" in (finding.abstention_reason or "").lower()
 
     def test_unknown_fields_rejected(self) -> None:
         provider = FakeLLM(

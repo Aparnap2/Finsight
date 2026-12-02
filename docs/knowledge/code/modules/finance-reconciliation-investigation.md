@@ -9,7 +9,7 @@ verified: {by: 'process:knowledge-graph', at: '2026-01-01T00:00:00Z'}
 status: stable
 sources:
 - {id: src, resource: /finance/reconciliation/investigation.py, title: investigation.py}
-source_fingerprint: a9fc358736c0a004ad81fdddadb318ceb61e3a07fa3936e6cc067abdb89dd1c8
+source_fingerprint: eea9c75a1378c939e01bd7c97eaa9025ae88121cb67015233ecea99c6980ec01
 ---
 
 # Investigation
@@ -22,6 +22,7 @@ source_fingerprint: a9fc358736c0a004ad81fdddadb318ceb61e3a07fa3936e6cc067abdb89d
 
 ## Public functions
 
+- `build_investigation_prompt()`
 - `investigate()`
 
 ## In-scope dependencies
@@ -30,7 +31,7 @@ source_fingerprint: a9fc358736c0a004ad81fdddadb318ceb61e3a07fa3936e6cc067abdb89d
 
 ## Provenance
 
-Source fingerprint (SHA-256): `a9fc358736c0a004ad81fdddadb318ceb61e3a07fa3936e6cc067abdb89dd1c8`
+Source fingerprint (SHA-256): `eea9c75a1378c939e01bd7c97eaa9025ae88121cb67015233ecea99c6980ec01`
 
 > Structural relationships above are derived from static AST analysis. Runtime behaviour (dependency injection, dynamic dispatch) is not captured; see `/coverage.md`.
 

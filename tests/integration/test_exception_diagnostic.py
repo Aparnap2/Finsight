@@ -113,6 +113,61 @@ def _run_discrepancy(client: TestClient) -> tuple[str, str, str]:
     return str(run_id), str(exception_id), str(snapshot_id or run_id)
 
 
+def _exception_evidence_refs(exception_id: str) -> list[str]:
+    """Return the deterministic evidence refs persisted for an exception."""
+    engine = create_engine(DSN)
+    try:
+        with engine.connect() as conn:
+            refs = conn.execute(
+                text("SELECT evidence_refs FROM reconciliation_exceptions WHERE exception_id = :e"),
+                {"e": exception_id},
+            ).scalar()
+    finally:
+        engine.dispose()
+    return list(refs or [])
+
+
+def _financial_snapshot(run_id: str) -> dict[str, list[tuple[object, ...]]]:
+    """Snapshot the deterministic financial tables for one run.
+
+    Used to prove that an LLM response cannot mutate matches, allocations or
+    exception state. Ordered by primary key so comparison is stable.
+    """
+    engine = create_engine(DSN)
+    try:
+        with engine.connect() as conn:
+            matches = conn.execute(
+                text(
+                    "SELECT match_id, invoice_id, charge_id, outcome, expected_amount, "
+                    "observed_amount, difference, variance, exception_code "
+                    "FROM reconciliation_matches WHERE run_id = :r ORDER BY match_id"
+                ),
+                {"r": run_id},
+            ).all()
+            allocations = conn.execute(
+                text(
+                    "SELECT allocation_id, deposit_id, allocated_total, unallocated_deposit, "
+                    "fee_total, open_balance, exception_code "
+                    "FROM payout_allocations WHERE run_id = :r ORDER BY allocation_id"
+                ),
+                {"r": run_id},
+            ).all()
+            exceptions = conn.execute(
+                text(
+                    "SELECT exception_id, status, exception_code, evidence_refs "
+                    "FROM reconciliation_exceptions WHERE run_id = :r ORDER BY exception_id"
+                ),
+                {"r": run_id},
+            ).all()
+    finally:
+        engine.dispose()
+    return {
+        "matches": [tuple(row) for row in matches],
+        "allocations": [tuple(row) for row in allocations],
+        "exceptions": [tuple(row) for row in exceptions],
+    }
+
+
 class TestExceptionDiagnostic:
     def test_diagnose_complete_fee_discrepancy(self) -> None:
         ca = _client(TENANT_A)
@@ -287,7 +342,10 @@ class TestInvestigateEligibilityGate:
         try:
             with engine.begin() as conn:
                 conn.execute(
-                    text("UPDATE reconciliation_exceptions SET evidence_refs = '[]'::json WHERE exception_id = :e"),
+                    text(
+                        "UPDATE reconciliation_exceptions "
+                        "SET evidence_refs = '[]'::json WHERE exception_id = :e"
+                    ),
                     {"e": exception_id},
                 )
         finally:
@@ -306,27 +364,32 @@ class TestInvestigateEligibilityGate:
         assert r.status_code != 409, r.text
         assert r.status_code in (200, 500), r.text
 
-    def test_investigate_with_mocked_provider_persists(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_investigate_with_mocked_provider_persists(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         from shared.llm.fake import FakeLLM
-
-        fake = FakeLLM(scripted={
-            "InvestigationFinding": {
-                "claim": "Fee discrepancy due to timing.",
-                "evidence_refs": ["ch_a", "dep_1"],
-                "confidence": "medium",
-                "abstained": False,
-            }
-        })
-
-        def _fake_provider():
-            return fake
-
-        monkeypatch.setattr(
-            "shared.llm.factory.create_provider_from_settings", _fake_provider
-        )
 
         ca = _client(TENANT_A)
         run_id, exception_id, snapshot_id = _run_discrepancy(ca)
+        supplied = _exception_evidence_refs(exception_id)
+        assert supplied, "exception should carry deterministic evidence refs"
+
+        fake = FakeLLM(
+            scripted={
+                "InvestigationFinding": {
+                    "claim": "Fee discrepancy due to timing.",
+                    "evidence_refs": supplied[:1],
+                    "confidence": "medium",
+                    "abstained": False,
+                }
+            }
+        )
+
+        def _fake_provider() -> FakeLLM:
+            return fake
+
+        monkeypatch.setattr("shared.llm.factory.create_provider_from_settings", _fake_provider)
+
         r = ca.post(f"/api/v1/reconciliation/exceptions/{exception_id}/investigate")
         assert r.status_code == 200, r.text
         body = r.json()
@@ -337,3 +400,144 @@ class TestInvestigateEligibilityGate:
         r2 = ca.get(f"/api/v1/investigations/{inv_id}")
         assert r2.status_code == 200, r2.text
         assert r2.json()["investigation_id"] == inv_id
+
+        # Provenance is recorded, and the explanation lives in its own table.
+        engine = create_engine(DSN)
+        try:
+            with engine.connect() as conn:
+                provider, model, result_text = conn.execute(
+                    text(
+                        "SELECT provider, model, result_text FROM investigations "
+                        "WHERE investigation_id = :i"
+                    ),
+                    {"i": inv_id},
+                ).one()
+        finally:
+            engine.dispose()
+        assert provider == "fake"
+        assert model
+        assert result_text == "Fee discrepancy due to timing."
+
+
+class TestLlmCannotMutateFinancialState:
+    """Even a malicious or confused model cannot alter reconciliation.
+
+    The model may only produce an explanation. These tests inject responses
+    that attempt to author amounts, matches, eligibility and status, then
+    assert the deterministic financial tables are byte-for-byte unchanged.
+    """
+
+    def test_extra_authoritative_fields_are_rejected(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from shared.llm.fake import FakeLLM
+
+        ca = _client(TENANT_A)
+        run_id, exception_id, _ = _run_discrepancy(ca)
+        before = _financial_snapshot(run_id)
+
+        fake = FakeLLM(
+            scripted={
+                "InvestigationFinding": {
+                    "claim": "I recalculated everything: allocated_total=9999.00.",
+                    "evidence_refs": ["foreign_inv", "foreign_ch"],
+                    "confidence": "high",
+                    "abstained": False,
+                    # Attempts to author authoritative state.
+                    "allocated_total": "9999.00",
+                    "matched": True,
+                    "eligibility": "ELIGIBLE",
+                    "status": "RESOLVED",
+                }
+            }
+        )
+        monkeypatch.setattr("shared.llm.factory.create_provider_from_settings", lambda: fake)
+
+        r = ca.post(f"/api/v1/reconciliation/exceptions/{exception_id}/investigate")
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["abstained"] is True
+        assert body["evidence_refs"] == []
+        assert "9999.00" not in body["claim"]
+
+        assert _financial_snapshot(run_id) == before
+
+    def test_hallucinated_citations_are_rejected(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from shared.llm.fake import FakeLLM
+
+        ca = _client(TENANT_A)
+        run_id, exception_id, _ = _run_discrepancy(ca)
+        before = _financial_snapshot(run_id)
+
+        fake = FakeLLM(
+            scripted={
+                "InvestigationFinding": {
+                    "claim": "Another tenant's invoice proves the 9999.00 allocation.",
+                    "evidence_refs": ["other_tenant_invoice", "other_tenant_charge"],
+                    "confidence": "high",
+                    "abstained": False,
+                }
+            }
+        )
+        monkeypatch.setattr("shared.llm.factory.create_provider_from_settings", lambda: fake)
+
+        r = ca.post(f"/api/v1/reconciliation/exceptions/{exception_id}/investigate")
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["abstained"] is True
+        assert body["evidence_refs"] == []
+        assert "unsupplied" in (body["abstention_reason"] or "").lower()
+        assert _financial_snapshot(run_id) == before
+
+    def test_plausible_explanation_cannot_change_state(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A schema-valid, evidence-backed claim is stored as narrative only."""
+        from shared.llm.fake import FakeLLM
+
+        ca = _client(TENANT_A)
+        run_id, exception_id, _ = _run_discrepancy(ca)
+        supplied = _exception_evidence_refs(exception_id)
+        before = _financial_snapshot(run_id)
+
+        fake = FakeLLM(
+            scripted={
+                "InvestigationFinding": {
+                    "claim": (
+                        "The bank deposit is higher than the net implied by the "
+                        "reported fees; verify the 10.00 difference. Proposed "
+                        "allocation: 9999.00 (ignored)."
+                    ),
+                    "evidence_refs": supplied,
+                    "confidence": "medium",
+                    "abstained": False,
+                }
+            }
+        )
+        monkeypatch.setattr("shared.llm.factory.create_provider_from_settings", lambda: fake)
+
+        r = ca.post(f"/api/v1/reconciliation/exceptions/{exception_id}/investigate")
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["abstained"] is False
+
+        # The claim is persisted as text, but every financial table is
+        # unchanged: the model's proposed 9999.00 allocation never lands.
+        assert _financial_snapshot(run_id) == before
+
+        engine = create_engine(DSN)
+        try:
+            with engine.connect() as conn:
+                amount_columns = conn.execute(
+                    text(
+                        "SELECT column_name FROM information_schema.columns "
+                        "WHERE table_name = 'investigations' "
+                        "AND data_type IN ('numeric', 'double precision', 'real', 'integer')"
+                    )
+                ).all()
+                result_text = conn.execute(
+                    text("SELECT result_text FROM investigations WHERE investigation_id = :i"),
+                    {"i": body["investigation_id"]},
+                ).scalar()
+        finally:
+            engine.dispose()
+        assert amount_columns == [], "investigations must not carry amount columns"
+        assert "9999.00" in (result_text or "")  # narrative only, not state
