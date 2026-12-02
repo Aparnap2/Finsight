@@ -158,7 +158,18 @@ exist**. The workflow cannot be dispatched successfully. Provisioning a staging
 environment, credentials, and a paid provider is a human decision (external
 service, cost), so it is not executed here.
 
-## 8. Reproduce
+## 8. CI drift gate
+
+`scripts/verify_golden_fixture.py` runs in the fast CI job
+(`.github/workflows/ci.yml`, step **"Golden fixture integrity (independent
+derivation)"**). It exits non-zero on any divergence, so a broken conservation
+invariant or a stale expected value fails CI instead of passing silently.
+
+Mutation check (performed locally): reverting
+`fee_discrepancy.unallocated_deposit` to `0.00` makes the gate exit `1`;
+restoring it exits `0`.
+
+## 9. Reproduce
 
 ```bash
 # Independent derivation (no engine import)
@@ -172,7 +183,7 @@ export FINSIGHT_TEST_DSN="$POSTGRES_URI"
 python -m pytest tests/integration/test_connected_workflow.py -q
 ```
 
-## 9. Remaining gap
+## 10. Remaining gap
 
 The fixture is now internally consistent and reproducible, and the persisted
 state agrees with it. It is **not yet an authoritative financial oracle**: a

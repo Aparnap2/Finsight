@@ -28,8 +28,9 @@ contract:
   ``unallocated > 0`` and ``fee_total > 0`` and ``unallocated != fee_total``,
   the code is ``I-FEE-DRIFT``.
 
-Exit code is non-zero when any derived value disagrees with the fixture, so
-this can be wired into CI later. It is intentionally *not* part of the test
+Exit code is non-zero when any derived value disagrees with the fixture. It is
+wired into the fast CI job (``.github/workflows/ci.yml``, step "Golden fixture
+integrity") as a drift gate. It is intentionally *not* part of the pytest
 suite: it is a forensic aid, not an assertion against the engine.
 
 Run:
