@@ -26,6 +26,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from pydantic import BaseModel
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -157,7 +159,7 @@ CASES: list[dict[str, Any]] = [
     },
 ]
 
-SCRIPTED_FINDING = {
+SCRIPTED_FINDING: dict[str, dict[str, Any] | BaseModel | str] = {
     "InvestigationFinding": {
         "claim": "Fee discrepancy due to timing.",
         "evidence_refs": ["evt_1", "dep_1"],
@@ -180,7 +182,7 @@ def run_case(case: dict[str, Any]) -> dict[str, Any]:
     old_finding = old_inv.investigate(inv_context)
     old_latency_ms = (time.perf_counter() - old_start) * 1000.0
     old_calls = len(old_provider.journal)
-    old_prompt_chars = sum(j.input_chars for j in old_provider.journal)
+    old_prompt_chars = sum((j.input_chars or 0) for j in old_provider.journal)
     old_evidence_refs = list(old_finding.evidence_refs or [])
 
     # New flow: gate first.
@@ -195,7 +197,7 @@ def run_case(case: dict[str, Any]) -> dict[str, Any]:
     else:
         new_finding = new_inv.investigate(inv_context, diagnostic=diagnostic)
         new_calls = len(new_provider.journal)
-        new_prompt_chars = sum(j.input_chars for j in new_provider.journal)
+        new_prompt_chars = sum((j.input_chars or 0) for j in new_provider.journal)
     new_latency_ms = (time.perf_counter() - new_start) * 1000.0
 
     # Correctness: evidence refs must be subset of supplied evidence (no hallucination).
@@ -249,7 +251,7 @@ def main() -> None:
     new_total_calls = sum(r["new_flow"]["llm_calls"] for r in results)
     gated_count = sum(1 for r in results if r["new_flow"]["gated"])
 
-    report = {
+    report: dict[str, Any] = {
         "schema_version": "1.0",
         "benchmark": "cp5_context_preparation_efficiency",
         "method": "in-memory representative cases; FakeLLM scripted provider; "

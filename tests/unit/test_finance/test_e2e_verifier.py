@@ -45,7 +45,7 @@ def _report(**overrides: object) -> E2ERunReport:
         "financial_invariants": {"allocation_balanced": True},
     }
     base.update(overrides)
-    return E2ERunReport(**base)  # type: ignore[arg-type]
+    return E2ERunReport(**base)
 
 
 GOLDEN = {

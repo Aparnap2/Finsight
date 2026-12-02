@@ -82,7 +82,7 @@ def test_ineligible_when_no_evidence() -> None:
     assert dec.status == EligibilityStatus.INELIGIBLE
     assert dec.evidence_complete is False
     # cannot be eligible
-    assert dec.status != EligibilityStatus.ELIGIBLE
+    assert dec.status.value != "ELIGIBLE"
 
 
 def test_blocked_when_integrity_fails() -> None:
