@@ -60,6 +60,13 @@ jobs:
         # repo-root .env (live store, owned by APA-79), .env.example.
         run: uv run python scripts/secret_gate.py .
 
+      - name: Golden fixture integrity (independent derivation)
+        # scripts/verify_golden_fixture.py re-derives the E2E expected values
+        # from the raw CSV inputs using only the standard library; it does NOT
+        # import finance.reconciliation. Exits 1 on any divergence, so fixture
+        # drift (e.g. a broken conservation invariant) cannot pass silently.
+        run: uv run python scripts/verify_golden_fixture.py
+
       - name: Mypy (strict, report for ratchet gate)
         run: uv run mypy . > mypy-report.txt 2>&1 || true
 
