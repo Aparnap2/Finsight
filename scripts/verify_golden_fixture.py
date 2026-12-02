@@ -225,7 +225,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     fixture = json.loads(FIXTURE.read_text())
-    report: dict[str, Any] = {"fixture": str(FIXTURE), "scenarios": {}, "ok": True}
+    report: dict[str, Any] = {
+        "fixture": str(FIXTURE.relative_to(REPO_ROOT)),
+        "scenarios": {},
+        "ok": True,
+    }
 
     for name, scenario in fixture["scenarios"].items():
         derived = _derive(scenario)

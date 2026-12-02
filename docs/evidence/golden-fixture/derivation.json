@@ -1,5 +1,5 @@
 {
-  "fixture": "/home/aparna/finsight-recon/tests/fixtures/reconciliation/golden_scenarios.json",
+  "fixture": "tests/fixtures/reconciliation/golden_scenarios.json",
   "scenarios": {
     "fee_discrepancy": {
       "derived": {
