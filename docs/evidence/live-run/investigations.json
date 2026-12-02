@@ -1,0 +1,40 @@
+[
+  {
+    "investigation_id": "6fa19164-ea83-4d46-a71c-8af69a15160c",
+    "exception_id": "a9ecef73-6bc6-4cec-b952-164fcf7b167f",
+    "provider": "openrouter",
+    "model": "openrouter/free",
+    "status": "COMPLETED",
+    "result_text": "The I-FEE-DRIFT exception identifies a fee mismatch between invoice inv_a and charge ch_a; the rule result I-FEE-DRIFT=FAIL and two match exceptions show the computed fees (39.0000) fail integrity, triggering an allocation exception.",
+    "evidence_refs": [
+      "inv_a",
+      "ch_a"
+    ],
+    "created_at": "2026-12-02 04:36:15.318260+00:00"
+  },
+  {
+    "investigation_id": "1912a295-d24e-4fd9-a499-73b3a37ce0f9",
+    "exception_id": "26841b51-11ce-4ff2-96c9-ed12dd0f584d",
+    "provider": "openrouter",
+    "model": "openrouter/free",
+    "status": "COMPLETED",
+    "result_text": "An I-FEE-DRIFT exception indicates a fee mismatch between invoice inv_b and charge ch_b; the diagnostic envelope records I-FEE-DRIFT=FAIL, signaling that the fee calculation does not reconcile despite other checks passing.",
+    "evidence_refs": [
+      "inv_b",
+      "ch_b"
+    ],
+    "created_at": "2026-12-02 04:36:35.604658+00:00"
+  },
+  {
+    "investigation_id": "40ae1916-6adb-411d-8251-2f1ba7058f2c",
+    "exception_id": "5de62755-18c4-42ec-95f1-6de44eba1402",
+    "provider": "openrouter",
+    "model": "openrouter/free",
+    "status": "COMPLETED",
+    "result_text": "I-FEE-DRIFT exception for dep_1: reconciliation engine flagged fee mismatch, recorded as I-FEE-DRIFT=FAIL in rule_results",
+    "evidence_refs": [
+      "dep_1"
+    ],
+    "created_at": "2026-12-02 04:36:57.451485+00:00"
+  }
+]

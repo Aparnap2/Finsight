@@ -134,6 +134,8 @@ Yes, but with caveats:
 
 - **Caveat:** The viewer is only as trustworthy as the golden fixture and the verifier. If the golden fixture is wrong (agent-observed, not human-verified), the viewer will confidently display incorrect expected values. The viewer cannot fix this — only human verification of the fixture can.
 
+- **Caveat:** The verifier checks financial values and evidence *presence*, not narrative correctness. An investigation can cite a supplied reference and still misdescribe it; claim entailment is not verified (see `docs/09-platform/llmops.md`). Treat investigation text as an unverified explanation, never as financial evidence.
+
 - **Caveat:** The viewer should not grow into a general-purpose observability dashboard. If there's demand for runtime monitoring, the correct investment is configuring Grafana + Jaeger/Tempo against the existing OTLP export, not extending NiceGUI.
 
 **Recommendation:** Keep the viewer as-is (it is small, read-only, and serves a specific forensic purpose). Invest in the observability stack separately when production monitoring becomes a priority. The two systems are complementary: the viewer answers "did this specific E2E run produce the correct financial result?" and the observability stack answers "is the application healthy right now?"
