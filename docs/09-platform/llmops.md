@@ -75,6 +75,21 @@ reinforced by **ADR-007** (`docs/adr/ADR-007-no-llm-calculations.md`):
 | **No free-text LLM output** | Every LLM call passes a Pydantic `response_model`. No `json.loads()` on LLM responses. |
 | **Every `$` figure is pre-computed** | LLM-rendered commentary references evidence IDs from deterministic engines. Enforced by `validate_commentary_claims()`. |
 
+### Residual limitation: citation membership is not claim entailment
+
+The reconciliation investigation boundary enforces that every cited evidence
+reference was actually supplied to the model, and the output schema carries no
+financial or decision fields. That prevents fabricated citations and
+LLM-authored amounts, but it does not verify that the natural-language claim is
+*entailed* by the cited evidence. A model can cite a valid reference and still
+misdescribe what it means — for example, cite `dep_1` and claim it proves a fee
+was charged.
+
+Entailment checking is not implemented. The explanation is stored as narrative
+with no downstream consumer, and financial outcomes remain determined solely by
+the deterministic engine. An investigation claim should be read as an
+unverified explanation, not as evidence.
+
 ### What happens if the boundary is violated
 
 The evaluation suite contains dedicated **governance datasets**

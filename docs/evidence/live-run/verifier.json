@@ -1,0 +1,37 @@
+{
+  "commit_sha": "43e1b4c01d669c97befff2d3b274d6d87d367885",
+  "run_id": "e297c937-4241-43f0-a1ca-bc1372b73e55",
+  "environment": "local",
+  "report_sha256": "c39a11d3aed9f91f566b98da53417ac689ea061cee3a02ec81e0704dd57ed50f",
+  "verifier_verdict": "INCOMPLETE",
+  "stages": {
+    "import": "PASSED",
+    "validate": "PASSED",
+    "reconcile": "PASSED",
+    "persist": "PASSED",
+    "context": "PASSED",
+    "investigate": "PASSED",
+    "decide": "PASSED",
+    "audit": "PASSED",
+    "export": "SKIPPED"
+  },
+  "financial_invariants": {
+    "allocated_plus_unallocated_equals_deposit": true,
+    "open_balance_zero": true,
+    "exception_count_matches": true,
+    "all_investigations_grounded": true
+  },
+  "provider": {
+    "provider_name": "openrouter",
+    "model": "openrouter/free",
+    "request_id": null,
+    "latency_ms": null,
+    "success": true
+  },
+  "trace": null,
+  "why_not_verified": [
+    "no provider request_id captured",
+    "no trace export (OTel exporter not configured)",
+    "export byte generation not implemented (stage SKIPPED)"
+  ]
+}

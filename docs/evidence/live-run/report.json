@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "run_id": "e297c937-4241-43f0-a1ca-bc1372b73e55",
+  "commit_sha": "43e1b4c01d669c97befff2d3b274d6d87d367885",
+  "environment": "local",
+  "timestamp": "2026-12-02T04:38:00.887232+00:00",
+  "overall_verdict": "INCOMPLETE",
+  "stages": [
+    {
+      "stage": "import",
+      "status": "PASSED",
+      "detail": "3 sources accepted: invoice 2, stripe 2, bank 1",
+      "ids": {
+        "session_id": "54abfe2a-8712-470f-a4bf-43269f51a540"
+      }
+    },
+    {
+      "stage": "validate",
+      "status": "PASSED",
+      "detail": "status READY, 0 rejected"
+    },
+    {
+      "stage": "reconcile",
+      "status": "PASSED",
+      "detail": "2 matches, 3 exceptions, 1 allocation"
+    },
+    {
+      "stage": "persist",
+      "status": "PASSED",
+      "detail": "rows present in reconciliation_matches / payout_allocations / exceptions"
+    },
+    {
+      "stage": "context",
+      "status": "PASSED",
+      "detail": "deterministic diagnostic built; eligibility ELIGIBLE"
+    },
+    {
+      "stage": "investigate",
+      "status": "PASSED",
+      "detail": "3/3 completed, all cited refs supplied"
+    },
+    {
+      "stage": "decide",
+      "status": "PASSED",
+      "detail": "ASSIGN -> UNDER_REVIEW, APPROVE -> RESOLVED"
+    },
+    {
+      "stage": "audit",
+      "status": "PASSED",
+      "detail": "2 append-only audit events"
+    },
+    {
+      "stage": "export",
+      "status": "SKIPPED",
+      "detail": "artifact row created; byte generation is not implemented"
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "fee_discrepancy",
+      "verdict": "INCOMPLETE",
+      "expected": {
+        "match_count": 2,
+        "exception_count": 3,
+        "exception_code": "I-FEE-DRIFT",
+        "exception_severity": "MEDIUM",
+        "allocation_count": 1,
+        "allocated_total": "1461.00",
+        "open_balance": "0.00",
+        "unallocated_deposit": "10.00",
+        "fee_total": "39.00"
+      },
+      "actual": {
+        "match_count": 2,
+        "exception_count": 3,
+        "exception_code": "I-FEE-DRIFT",
+        "exception_severity": "MEDIUM",
+        "allocation_count": 1,
+        "allocated_total": "1461.00",
+        "open_balance": "0.00",
+        "unallocated_deposit": "10.00",
+        "fee_total": "39.00"
+      },
+      "mismatches": [],
+      "run_id": "e297c937-4241-43f0-a1ca-bc1372b73e55",
+      "exception_ids": [
+        "26841b51-11ce-4ff2-96c9-ed12dd0f584d",
+        "5de62755-18c4-42ec-95f1-6de44eba1402",
+        "a9ecef73-6bc6-4cec-b952-164fcf7b167f"
+      ],
+      "investigation_id": null,
+      "export_id": null,
+      "trace_id": null,
+      "provider_request_id": null,
+      "provider_model": "openrouter/free"
+    }
+  ],
+  "provider": {
+    "provider_name": "openrouter",
+    "model": "openrouter/free",
+    "request_id": null,
+    "latency_ms": null,
+    "success": true
+  },
+  "trace": null,
+  "financial_invariants": {
+    "allocated_plus_unallocated_equals_deposit": true,
+    "open_balance_zero": true,
+    "exception_count_matches": true,
+    "all_investigations_grounded": true
+  },
+  "notes": "Local run: real FastAPI app, real PostgreSQL, real OpenRouter free model. INCOMPLETE is correct: no provider request_id, no trace export (OTel not configured), and export bytes are not implemented. Financial stages and the LLM boundary passed. Decimal values shown at 2dp; DB stores 4dp."
+}

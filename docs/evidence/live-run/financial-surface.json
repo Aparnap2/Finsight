@@ -1,0 +1,150 @@
+{
+  "run_id": "e297c937-4241-43f0-a1ca-bc1372b73e55",
+  "matches": {
+    "run_id": "e297c937-4241-43f0-a1ca-bc1372b73e55",
+    "matches": [
+      {
+        "match_id": "07ec04a0-36f6-42f0-9a3f-33854622f093",
+        "invoice_id": "inv_a",
+        "charge_id": "ch_a",
+        "outcome": "EXCEPTION",
+        "expected_amount": "1000.0000",
+        "observed_amount": "971.0000",
+        "difference": "-29.0000",
+        "variance": "29.0000",
+        "tolerance_applied": "0.0000",
+        "currency": "USD",
+        "exception_code": "I-FEE-DRIFT",
+        "materiality": "MATERIAL",
+        "fingerprint": "791d345cf800cc982084200dd188d431a4211e69a3e7bcb4488d70f422e4e1fe"
+      },
+      {
+        "match_id": "319fedfa-86b4-400b-9d20-1d54bcf476b1",
+        "invoice_id": "inv_b",
+        "charge_id": "ch_b",
+        "outcome": "EXCEPTION",
+        "expected_amount": "500.0000",
+        "observed_amount": "490.0000",
+        "difference": "-10.0000",
+        "variance": "10.0000",
+        "tolerance_applied": "0.0000",
+        "currency": "USD",
+        "exception_code": "I-FEE-DRIFT",
+        "materiality": "MATERIAL",
+        "fingerprint": "0294dbc357ca2f493d87758c3bb12e96afbde1616ff973af869ed83f5091173a"
+      }
+    ],
+    "total_count": 2,
+    "has_more": false
+  },
+  "allocations": {
+    "run_id": "e297c937-4241-43f0-a1ca-bc1372b73e55",
+    "allocations": [
+      {
+        "allocation_id": "54fc1e89-259b-4071-b9db-2c0f3e2a163d",
+        "deposit_id": "dep_1",
+        "outcome": "EXCEPTION",
+        "allocated_total": "1461.0000",
+        "eligible_net_total": "1461.0000",
+        "open_balance": "0.0000",
+        "unallocated_deposit": "10.0000",
+        "fee_total": "39.0000",
+        "refund_total": "0.0000",
+        "exception_code": "I-FEE-DRIFT",
+        "fingerprint": "fc216018c96d260557f37a5f42f6523b40b24ed392d6b8ff5610ae3e4c227ed0",
+        "legs": [
+          {
+            "payment_id": "ch_a",
+            "gross": "1000.0000",
+            "fee": "29.0000",
+            "refund": "0.0000",
+            "net": "971.0000",
+            "allocated": "971.0000",
+            "fingerprint": "d22abd673a9897d68cd1d4ccdc7c9ab69b1436097449d2d9aa69e5db9b25bced"
+          },
+          {
+            "payment_id": "ch_b",
+            "gross": "500.0000",
+            "fee": "10.0000",
+            "refund": "0.0000",
+            "net": "490.0000",
+            "allocated": "490.0000",
+            "fingerprint": "3932a1529b5b3467a733436ca0a3ad8f0dedb1d518725776525bf91c6904cfc2"
+          }
+        ]
+      }
+    ],
+    "total_count": 1,
+    "has_more": false
+  },
+  "exceptions": {
+    "run_id": "e297c937-4241-43f0-a1ca-bc1372b73e55",
+    "exceptions": [
+      {
+        "exception_id": "26841b51-11ce-4ff2-96c9-ed12dd0f584d",
+        "exception_code": "I-FEE-DRIFT",
+        "severity": "MEDIUM",
+        "status": "OPEN",
+        "title": "Fee mismatch",
+        "description": "Invoice inv_b vs charge ch_b: EXCEPTION",
+        "evidence_refs": [
+          "inv_b",
+          "ch_b"
+        ],
+        "created_at": "2026-12-02T04:36:02.197034+00:00"
+      },
+      {
+        "exception_id": "5de62755-18c4-42ec-95f1-6de44eba1402",
+        "exception_code": "I-FEE-DRIFT",
+        "severity": "MEDIUM",
+        "status": "OPEN",
+        "title": "Fee mismatch",
+        "description": "Deposit dep_1: EXCEPTION",
+        "evidence_refs": [
+          "dep_1"
+        ],
+        "created_at": "2026-12-02T04:36:02.197041+00:00"
+      },
+      {
+        "exception_id": "a9ecef73-6bc6-4cec-b952-164fcf7b167f",
+        "exception_code": "I-FEE-DRIFT",
+        "severity": "MEDIUM",
+        "status": "RESOLVED",
+        "title": "Fee mismatch",
+        "description": "Invoice inv_a vs charge ch_a: EXCEPTION",
+        "evidence_refs": [
+          "inv_a",
+          "ch_a"
+        ],
+        "created_at": "2026-12-02T04:36:02.197024+00:00"
+      }
+    ],
+    "total_count": 3,
+    "has_more": false
+  },
+  "audit": {
+    "run_id": "e297c937-4241-43f0-a1ca-bc1372b73e55",
+    "events": [
+      {
+        "event_id": "8a81e425-55c1-4823-96a0-768db11a7c73",
+        "entity_type": "exception",
+        "entity_id": "a9ecef73-6bc6-4cec-b952-164fcf7b167f",
+        "action": "decision:APPROVE",
+        "actor_id": "demo-cfo",
+        "previous_state": "UNDER_REVIEW",
+        "new_state": "RESOLVED",
+        "created_at": "2026-12-02T04:36:57.619436+00:00"
+      },
+      {
+        "event_id": "dbcbf2c0-9b01-4bb8-9f56-bffa62ed746d",
+        "entity_type": "exception",
+        "entity_id": "a9ecef73-6bc6-4cec-b952-164fcf7b167f",
+        "action": "decision:ASSIGN",
+        "actor_id": "demo-cfo",
+        "previous_state": "OPEN",
+        "new_state": "UNDER_REVIEW",
+        "created_at": "2026-12-02T04:36:57.607545+00:00"
+      }
+    ]
+  }
+}
