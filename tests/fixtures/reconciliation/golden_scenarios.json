@@ -4,7 +4,7 @@
   "currency": "USD",
   "scenarios": {
     "fee_discrepancy": {
-      "description": "SaaS payment with processing fee. Invoice and charge match on gross; bank deposit is net of fee.",
+      "description": "SaaS payments with processing fees. Invoices and charges match on gross (1000.00 and 500.00). The charges report 39.00 of fees (29.00 + 10.00), so the engine's net is 1461.00. The bank deposit is 1471.00, which implies only 29.00 of fees were actually deducted: a 10.00 fee-drift residual (unallocated_deposit).",
       "inputs": {
         "invoices": "invoice_id,amount,currency,issued_at\ninv_a,1000.00,USD,2026-09-01\ninv_b,500.00,USD,2026-09-02\n",
         "stripe": "charge_id,amount,currency,created_at,fee\nch_a,1000.00,USD,2026-09-01,29.00\nch_b,500.00,USD,2026-09-02,10.00\n",
@@ -28,7 +28,7 @@
           "allocation_count": 1,
           "allocated_total": "1461.00",
           "open_balance": "0.00",
-          "unallocated_deposit": "0.00",
+          "unallocated_deposit": "10.00",
           "fee_total": "39.00"
         },
         "eligibility": "ELIGIBLE",

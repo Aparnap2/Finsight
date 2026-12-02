@@ -151,6 +151,13 @@ def _run_scenario(scenario_name: str, monkeypatch: pytest.MonkeyPatch) -> dict[s
                 text("SELECT COALESCE(sum(fee_total),0) FROM payout_allocations WHERE run_id = :r"),
                 {"r": run_id},
             ).scalar()
+            unallocated = conn.execute(
+                text(
+                    "SELECT COALESCE(sum(unallocated_deposit),0) "
+                    "FROM payout_allocations WHERE run_id = :r"
+                ),
+                {"r": run_id},
+            ).scalar()
             exc_code = None
             if exc_count and exc_count > 0:
                 exc_code = conn.execute(
@@ -203,6 +210,11 @@ def _run_scenario(scenario_name: str, monkeypatch: pytest.MonkeyPatch) -> dict[s
         assert Decimal(str(fee_total)) == Decimal(expected_recon["fee_total"]), (
             fee_total,
             expected_recon["fee_total"],
+        )
+    if "unallocated_deposit" in expected_recon:
+        assert Decimal(str(unallocated)) == Decimal(expected_recon["unallocated_deposit"]), (
+            unallocated,
+            expected_recon["unallocated_deposit"],
         )
 
     # 5. Context + eligibility + investigation (only if exceptions exist)

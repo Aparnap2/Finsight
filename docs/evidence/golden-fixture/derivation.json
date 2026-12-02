@@ -1,0 +1,156 @@
+{
+  "fixture": "/home/aparna/finsight-recon/tests/fixtures/reconciliation/golden_scenarios.json",
+  "scenarios": {
+    "fee_discrepancy": {
+      "derived": {
+        "import": {
+          "invoice_accepted": 2,
+          "stripe_accepted": 2,
+          "bank_accepted": 1,
+          "invalid_rows": 0
+        },
+        "reconciliation": {
+          "match_count": 2,
+          "exception_count": 3,
+          "exception_code": "I-FEE-DRIFT",
+          "exception_severity": "MEDIUM",
+          "allocation_count": 1,
+          "allocated_total": "1461.00",
+          "open_balance": "0.00",
+          "unallocated_deposit": "10.00",
+          "fee_total": "39.00"
+        },
+        "_derivation": {
+          "links": [
+            {
+              "invoice": "inv_a",
+              "charge": "ch_a",
+              "invoice_net": "1000.00",
+              "charge_net": "971.00"
+            },
+            {
+              "invoice": "inv_b",
+              "charge": "ch_b",
+              "invoice_net": "500.00",
+              "charge_net": "490.00"
+            }
+          ],
+          "charge_nets": [
+            "971.00",
+            "490.00"
+          ],
+          "deposits": [
+            "1471.00"
+          ],
+          "link_exceptions": 2,
+          "deposit_exceptions": 1
+        }
+      },
+      "expected": {
+        "import": {
+          "invoice_accepted": 2,
+          "stripe_accepted": 2,
+          "bank_accepted": 1,
+          "invalid_rows": 0
+        },
+        "validation": {
+          "status": "READY"
+        },
+        "reconciliation": {
+          "match_count": 2,
+          "exception_count": 3,
+          "exception_code": "I-FEE-DRIFT",
+          "exception_severity": "MEDIUM",
+          "allocation_count": 1,
+          "allocated_total": "1461.00",
+          "open_balance": "0.00",
+          "unallocated_deposit": "10.00",
+          "fee_total": "39.00"
+        },
+        "eligibility": "ELIGIBLE",
+        "investigation": {
+          "abstained": false,
+          "evidence_subset": true
+        },
+        "human_decision": {
+          "decision_type": "APPROVE",
+          "new_status": "RESOLVED"
+        },
+        "export": {
+          "must_contain": [
+            "1471.00",
+            "I-FEE-DRIFT"
+          ]
+        }
+      },
+      "mismatches": []
+    },
+    "balanced_payout": {
+      "derived": {
+        "import": {
+          "invoice_accepted": 1,
+          "stripe_accepted": 1,
+          "bank_accepted": 1,
+          "invalid_rows": 0
+        },
+        "reconciliation": {
+          "match_count": 1,
+          "exception_count": 0,
+          "exception_code": null,
+          "exception_severity": null,
+          "allocation_count": 1,
+          "allocated_total": "490.00",
+          "open_balance": "0.00",
+          "unallocated_deposit": "0.00",
+          "fee_total": "10.00"
+        },
+        "_derivation": {
+          "links": [
+            {
+              "invoice": "inv_x",
+              "charge": "ch_x",
+              "invoice_net": "490.00",
+              "charge_net": "490.00"
+            }
+          ],
+          "charge_nets": [
+            "490.00"
+          ],
+          "deposits": [
+            "490.00"
+          ],
+          "link_exceptions": 0,
+          "deposit_exceptions": 0
+        }
+      },
+      "expected": {
+        "import": {
+          "invoice_accepted": 1,
+          "stripe_accepted": 1,
+          "bank_accepted": 1,
+          "invalid_rows": 0
+        },
+        "validation": {
+          "status": "READY"
+        },
+        "reconciliation": {
+          "match_count": 1,
+          "exception_count": 0,
+          "allocation_count": 1,
+          "allocated_total": "490.00",
+          "open_balance": "0.00"
+        },
+        "eligibility": null,
+        "investigation": null,
+        "human_decision": null,
+        "export": {
+          "must_contain": [
+            "490.00"
+          ]
+        }
+      },
+      "mismatches": []
+    }
+  },
+  "ok": true
+}
