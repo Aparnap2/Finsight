@@ -185,6 +185,11 @@ def test_exception_diagnostic_frozen() -> None:
 def test_exception_diagnostic_extra_forbid() -> None:
     with pytest.raises(ValidationError):
         ExceptionDiagnostic(
-            run_id="r", exception_id="e", tenant_id="t", snapshot_id="s",
-            engine_version="1", context=_exception_context(), noise=1,
+            run_id="r",
+            exception_id="e",
+            tenant_id="t",
+            snapshot_id="s",
+            engine_version="1",
+            context=_exception_context(),
+            noise=1,
         )  # type: ignore[call-arg]

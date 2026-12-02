@@ -34,7 +34,17 @@ def verify_run(report: E2ERunReport, golden: dict[str, Any] | None = None) -> Ru
         return RunVerdict.INCOMPLETE
 
     # 2. All stages must have passed (no FAILED, no NOT_RUN for required stages).
-    required_stages = {"import", "validate", "reconcile", "persist", "context", "investigate", "decide", "audit", "export"}
+    required_stages = {
+        "import",
+        "validate",
+        "reconcile",
+        "persist",
+        "context",
+        "investigate",
+        "decide",
+        "audit",
+        "export",
+    }
     stage_map = {s.stage.lower(): s for s in report.stages}
     for stage_name in required_stages:
         st = stage_map.get(stage_name)
